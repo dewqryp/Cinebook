@@ -1,0 +1,37 @@
+package org.dewqryp.cinebook.entity;
+
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+import lombok.*;
+
+import java.time.LocalDateTime;
+
+@Entity
+@NoArgsConstructor(access = AccessLevel.PROTECTED, force = true)
+@Getter @Setter
+public class Cinema {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(nullable = false)
+    @Getter
+    private Long id;
+
+    @Column(nullable = false, length = 100)
+    @NotBlank
+    @Size(min = 3, max = 100)
+    private String name;
+    @Column(nullable = false, length = 200)
+    @NotBlank
+    private String address;
+    @Column(nullable = false)
+    @Getter
+    private LocalDateTime createdAt;
+
+    @PrePersist
+    public void prePersist() {
+        if(createdAt == null) {
+            createdAt = LocalDateTime.now();
+        }
+    }
+}
