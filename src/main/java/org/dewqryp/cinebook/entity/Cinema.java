@@ -9,23 +9,24 @@ import java.time.LocalDateTime;
 
 @Entity
 @NoArgsConstructor(access = AccessLevel.PROTECTED, force = true)
-@Getter @Setter
+@Getter
 public class Cinema {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(nullable = false)
-    @Getter
     private Long id;
 
     @Column(nullable = false, length = 100)
     @NotBlank
     @Size(min = 3, max = 100)
+    @Setter
     private String name;
     @Column(nullable = false, length = 200)
     @NotBlank
+    @Size(min = 3, max = 200)
+    @Setter
     private String address;
     @Column(nullable = false)
-    @Getter
     private LocalDateTime createdAt;
 
     @PrePersist
