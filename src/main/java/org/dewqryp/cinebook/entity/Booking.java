@@ -11,6 +11,8 @@ import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Objects;
+import java.util.UUID;
 
 @Entity
 @Getter
@@ -58,10 +60,24 @@ public class Booking {
         LocalDateTime now = LocalDateTime.now();
         createdAt = now;
         updatedAt = now;
+        if (bookingNumber == null) {
+            bookingNumber = UUID.randomUUID().toString();
+        }
     }
 
     @PreUpdate
     public void preUpdate() {
         updatedAt = LocalDateTime.now();
+    }
+
+    public Booking(User user, Screening screening, LocalDateTime expiresAt, BigDecimal totalPrice) {
+        this.user = Objects.requireNonNull(user);
+        this.screening = Objects.requireNonNull(screening);
+        this.expiresAt = Objects.requireNonNull(expiresAt);
+        status = BookingStatus.PENDING;
+        this.totalPrice = Objects.requireNonNull(totalPrice);
+        if (totalPrice.signum() <= 0) {
+            throw new IllegalArgumentException("Price must be greater than zero");
+        }
     }
 }
