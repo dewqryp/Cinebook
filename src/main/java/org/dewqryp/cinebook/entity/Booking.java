@@ -41,7 +41,7 @@ public class Booking {
 
     @NotNull
     @Column(nullable = false)
-    @DecimalMin(value = "0.00")
+    @DecimalMin(value = "0.01")
     @DecimalMax(value = "99999.99")
     @Digits(integer = 5, fraction = 2)
     private BigDecimal totalPrice;
@@ -79,5 +79,41 @@ public class Booking {
         if (totalPrice.signum() <= 0) {
             throw new IllegalArgumentException("Price must be greater than zero");
         }
+
+        if(!expiresAt.isAfter(LocalDateTime.now())) {
+            throw new IllegalArgumentException("Booking is expired");
+        }
+    }
+
+    public void confirm(){
+        if(status == BookingStatus.PENDING && expiresAt.isAfter(LocalDateTime.now())) {
+            status = BookingStatus.CONFIRMED;
+        }
+        else {
+            throw new IllegalStateException("Booking cannot be confirmed");
+        }
+    }
+
+    public void expire(){
+        if(status == BookingStatus.PENDING && !expiresAt.isAfter(LocalDateTime.now())) {
+            status = BookingStatus.EXPIRED;
+        }
+        else {
+            throw new IllegalStateException("Booking cannot be expired");
+        }
+    }
+
+    public void cancel() {
+        if (status != BookingStatus.PENDING && status != BookingStatus.CONFIRMED) {
+            throw new IllegalStateException("Booking cannot be cancelled");
+        }
+
+        LocalDateTime cancellationDeadline = screening.getStartTime().minusHours(2);
+
+        if (LocalDateTime.now().isAfter(cancellationDeadline)) {
+            throw new IllegalStateException("Cancellation deadline has passed");
+        }
+
+        status = BookingStatus.CANCELLED;
     }
 }
