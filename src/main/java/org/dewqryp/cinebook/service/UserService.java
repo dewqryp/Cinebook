@@ -8,6 +8,8 @@ import org.dewqryp.cinebook.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 public class UserService {
@@ -26,5 +28,13 @@ public class UserService {
 
     public User findByEmail(String email) {
         return userRepository.findByEmail(email.trim().toLowerCase()).orElseThrow(() -> new UserNotFoundException("User not found"));
+    }
+
+    public User findById(Long id) {
+        return userRepository.findById(id).orElseThrow(() -> new UserNotFoundException("User not found"));
+    }
+
+    public List<User> findAll() {
+        return userRepository.findAll();
     }
 }
