@@ -3,6 +3,7 @@ package org.dewqryp.cinebook.service;
 import lombok.RequiredArgsConstructor;
 import org.dewqryp.cinebook.entity.User;
 import org.dewqryp.cinebook.exception.EmailInUseException;
+import org.dewqryp.cinebook.exception.UserNotFoundException;
 import org.dewqryp.cinebook.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -21,5 +22,9 @@ public class UserService {
         String encodedPassword = passwordEncoder.encode(rawPassword);
         User user = new User(email, encodedPassword, firstName, secondName);
         return userRepository.save(user);
+    }
+
+    public User findByEmail(String email) {
+        return userRepository.findByEmail(email.trim().toLowerCase()).orElseThrow(() -> new UserNotFoundException("User not found"));
     }
 }
