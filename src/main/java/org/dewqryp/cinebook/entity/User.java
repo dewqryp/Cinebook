@@ -15,6 +15,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 
 @Entity
 @Getter
@@ -52,6 +53,14 @@ public class User implements UserDetails {
 
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
+
+    public User(String email, String password, String firstName, String secondName) {
+        this.email = Objects.requireNonNull(email);
+        this.password = Objects.requireNonNull(password);
+        this.firstName = Objects.requireNonNull(firstName);
+        this.secondName = Objects.requireNonNull(secondName);
+        this.role = UserRole.USER;
+    }
 
     @PrePersist
     public void prePersist() {

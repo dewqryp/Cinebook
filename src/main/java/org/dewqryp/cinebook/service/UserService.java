@@ -1,0 +1,25 @@
+package org.dewqryp.cinebook.service;
+
+import lombok.RequiredArgsConstructor;
+import org.dewqryp.cinebook.entity.User;
+import org.dewqryp.cinebook.exception.EmailInUseException;
+import org.dewqryp.cinebook.repository.UserRepository;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+@Service
+@RequiredArgsConstructor
+public class UserService {
+
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+
+    public User register(String email, String rawPassword, String firstName, String secondName) {
+        if(userRepository.existsByEmail(email.trim().toLowerCase())) {
+            throw new EmailInUseException("Email already in use");
+        }
+        String encodedPassword = passwordEncoder.encode(rawPassword);
+        User user = new User(email, encodedPassword, firstName, secondName);
+        return userRepository.save(user);
+    }
+}
