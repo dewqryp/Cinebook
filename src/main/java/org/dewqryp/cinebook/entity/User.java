@@ -8,6 +8,7 @@ import jakarta.validation.constraints.Size;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -34,16 +35,19 @@ public class User implements UserDetails {
     @NotBlank
     @Column(nullable = false, length = 255)
     @Size(min = 1, max = 255)
+    @Setter
     private String password;
 
     @NotBlank
     @Column(nullable = false, length = 100)
     @Size(min = 1, max = 50)
+    @Setter
     private String firstName;
 
     @NotBlank
     @Column(nullable = false, length = 100)
     @Size(min = 1, max = 50)
+    @Setter
     private String secondName;
 
     @NotNull
