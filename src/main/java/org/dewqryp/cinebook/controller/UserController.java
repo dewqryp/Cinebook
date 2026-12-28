@@ -1,0 +1,58 @@
+package org.dewqryp.cinebook.controller;
+
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.dewqryp.cinebook.dto.request.UserChangePasswordRequest;
+import org.dewqryp.cinebook.dto.request.UserRegisterRequest;
+import org.dewqryp.cinebook.dto.request.UserUpdateRequest;
+import org.dewqryp.cinebook.dto.response.UserResponse;
+import org.dewqryp.cinebook.service.UserService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/v1/users")
+@RequiredArgsConstructor
+public class UserController {
+
+    private final UserService userService;
+
+    @PostMapping("/register")
+    public ResponseEntity<UserResponse> registerUser(@RequestBody @Valid UserRegisterRequest userRegisterRequest) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(userService.register(userRegisterRequest));
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<UserResponse> getUserById(@PathVariable Long id) {
+        return ResponseEntity.ok(userService.findById(id));
+    }
+
+    @GetMapping("/email/{email}")
+    public ResponseEntity<UserResponse> getUserByEmail(@PathVariable String email) {
+        return ResponseEntity.ok(userService.findByEmail(email));
+    }
+
+    @GetMapping
+    public ResponseEntity<List<UserResponse>> getUsers() {
+        return ResponseEntity.ok(userService.findAll());
+    }
+
+    @PutMapping("/profile/{email}")
+    public ResponseEntity<UserResponse> updateUserProfile(@PathVariable String email, @RequestBody @Valid UserUpdateRequest userUpdateRequest) {
+        return ResponseEntity.ok(userService.updateProfile(email, userUpdateRequest));
+    }
+
+    @PatchMapping("/password/{email}")
+    public ResponseEntity<UserResponse> updateUserPassword(@PathVariable String email, @RequestBody @Valid UserChangePasswordRequest userChangePasswordRequest) {
+        return ResponseEntity.ok(userService.changePassword(email, userChangePasswordRequest));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteUser(@PathVariable Long id) {
+        userService.deleteById(id);
+        return ResponseEntity.noContent().build();
+    }
+}
