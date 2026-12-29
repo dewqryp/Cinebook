@@ -51,6 +51,11 @@ public class Movie {
         }
     }
 
-
+    public Movie(String title, String description, Integer durationMinutes, AgeRating ageRating) {
+        this.title = title;
+        this.description = description;
+        this.durationMinutes = durationMinutes;
+        this.ageRating = ageRating;
+    }
 
 }

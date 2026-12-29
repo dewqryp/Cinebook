@@ -1,4 +1,4 @@
-package org.dewqryp.cinebook.dto.response;
+package org.dewqryp.cinebook.dto.response.user;
 
 import java.time.LocalDateTime;
 

@@ -1,8 +1,8 @@
 package org.dewqryp.cinebook.mapper;
 
-import org.dewqryp.cinebook.dto.request.UserRegisterRequest;
-import org.dewqryp.cinebook.dto.request.UserUpdateRequest;
-import org.dewqryp.cinebook.dto.response.UserResponse;
+import org.dewqryp.cinebook.dto.request.user.UserRegisterRequest;
+import org.dewqryp.cinebook.dto.request.user.UserUpdateRequest;
+import org.dewqryp.cinebook.dto.response.user.UserResponse;
 import org.dewqryp.cinebook.entity.User;
 
 public class UserMapper {

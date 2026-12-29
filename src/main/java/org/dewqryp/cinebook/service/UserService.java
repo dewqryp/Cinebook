@@ -1,10 +1,10 @@
 package org.dewqryp.cinebook.service;
 
 import lombok.RequiredArgsConstructor;
-import org.dewqryp.cinebook.dto.request.UserChangePasswordRequest;
-import org.dewqryp.cinebook.dto.request.UserRegisterRequest;
-import org.dewqryp.cinebook.dto.request.UserUpdateRequest;
-import org.dewqryp.cinebook.dto.response.UserResponse;
+import org.dewqryp.cinebook.dto.request.user.UserChangePasswordRequest;
+import org.dewqryp.cinebook.dto.request.user.UserRegisterRequest;
+import org.dewqryp.cinebook.dto.request.user.UserUpdateRequest;
+import org.dewqryp.cinebook.dto.response.user.UserResponse;
 import org.dewqryp.cinebook.entity.User;
 import org.dewqryp.cinebook.exception.EmailInUseException;
 import org.dewqryp.cinebook.exception.IncorrectPasswordException;

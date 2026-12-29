@@ -1,4 +1,4 @@
-package org.dewqryp.cinebook.dto.request;
+package org.dewqryp.cinebook.dto.request.user;
 
 import jakarta.validation.constraints.NotBlank;
 
