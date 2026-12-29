@@ -1,11 +1,11 @@
 package org.dewqryp.cinebook.controller;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import org.dewqryp.cinebook.dto.request.movie.MovieCreateRequest;
 import org.dewqryp.cinebook.dto.request.movie.MovieUpdateRequest;
 import org.dewqryp.cinebook.dto.response.movie.MovieResponse;
-import org.dewqryp.cinebook.entity.Movie;
 import org.dewqryp.cinebook.service.MovieService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -26,7 +26,7 @@ public class MovieController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<MovieResponse> getMovie(@PathVariable Long id) {
+    public ResponseEntity<MovieResponse> getMovie(@PathVariable @Positive Long id) {
         return ResponseEntity.ok(movieService.findMovieById(id));
     }
 
@@ -35,18 +35,18 @@ public class MovieController {
         return ResponseEntity.ok(movieService.findAllMovies());
     }
 
-    @GetMapping("/search/{title}")
-    public ResponseEntity<List<MovieResponse>> searchMovies(@PathVariable String title) {
+    @GetMapping("/search")
+    public ResponseEntity<List<MovieResponse>> searchMovies(@RequestParam String title) {
         return ResponseEntity.ok(movieService.searchByTitle(title));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<MovieResponse> updateMovie(@PathVariable Long id, @RequestBody @Valid MovieUpdateRequest movieUpdateRequest) {
+    public ResponseEntity<MovieResponse> updateMovie(@PathVariable @Positive Long id, @RequestBody @Valid MovieUpdateRequest movieUpdateRequest) {
         return ResponseEntity.ok(movieService.updateMovie(movieUpdateRequest, id));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteMovie(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteMovie(@PathVariable @Positive Long id) {
         movieService.deleteById(id);
         return ResponseEntity.noContent().build();
     }
