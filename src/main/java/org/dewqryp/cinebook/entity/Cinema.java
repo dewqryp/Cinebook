@@ -6,6 +6,7 @@ import jakarta.validation.constraints.Size;
 import lombok.*;
 
 import java.time.LocalDateTime;
+import java.util.Objects;
 
 @Entity
 @NoArgsConstructor(access = AccessLevel.PROTECTED, force = true)
@@ -34,5 +35,10 @@ public class Cinema {
         if(createdAt == null) {
             createdAt = LocalDateTime.now();
         }
+    }
+
+    public  Cinema(String name, String address) {
+        this.name = Objects.requireNonNull(name, "Name cannot be null");
+        this.address = Objects.requireNonNull(address, "Address cannot be null");
     }
 }

@@ -14,6 +14,17 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(new ErrorResponse("Email in use", e.getMessage(), HttpStatus.CONFLICT.value(), request.getRequestURI()), HttpStatus.CONFLICT);
     }
 
+    @ExceptionHandler(CinemaWithThisNameAlreadyExistsException.class)
+    public ResponseEntity<ErrorResponse> handleCinemaWithThisNameAlreadyExistsException(CinemaWithThisNameAlreadyExistsException e, HttpServletRequest request) {
+        return new ResponseEntity<>(new ErrorResponse("Cinema name already in use", e.getMessage(), HttpStatus.CONFLICT.value(), request.getRequestURI()), HttpStatus.CONFLICT);
+    }
+
+
+    @ExceptionHandler(CinemaHasHallsException.class)
+    public ResponseEntity<ErrorResponse> handleCinemaHasHallsException(CinemaHasHallsException e, HttpServletRequest request) {
+        return new ResponseEntity<>(new ErrorResponse("Cinema has halls", e.getMessage(), HttpStatus.CONFLICT.value(), request.getRequestURI()), HttpStatus.CONFLICT);
+    }
+
     @ExceptionHandler(UserNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleUserNotFoundException(UserNotFoundException e, HttpServletRequest request) {
         return new ResponseEntity<>(new ErrorResponse("User not found", e.getMessage(), HttpStatus.NOT_FOUND.value(), request.getRequestURI()), HttpStatus.NOT_FOUND);
@@ -22,6 +33,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MovieNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleMovieNotFoundException(MovieNotFoundException e, HttpServletRequest request) {
         return new ResponseEntity<>(new ErrorResponse("Movie not found", e.getMessage(), HttpStatus.NOT_FOUND.value(), request.getRequestURI()), HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(CinemaNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleCinemaNotFoundException(CinemaNotFoundException e, HttpServletRequest request) {
+        return new ResponseEntity<>(new ErrorResponse("Cinema not found", e.getMessage(), HttpStatus.NOT_FOUND.value(), request.getRequestURI()), HttpStatus.NOT_FOUND);
     }
 
     @ExceptionHandler(IncorrectPasswordException.class)

@@ -8,6 +8,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
+import java.util.Objects;
 
 @Entity
 @Getter
@@ -26,6 +27,7 @@ public class Movie {
 
     @Column(length = 500)
     @Setter
+    @Size(max = 500)
     private String description;
 
     @Column(nullable = false)
@@ -52,10 +54,10 @@ public class Movie {
     }
 
     public Movie(String title, String description, Integer durationMinutes, AgeRating ageRating) {
-        this.title = title;
+        this.title = Objects.requireNonNull(title, "Title is required");
         this.description = description;
-        this.durationMinutes = durationMinutes;
-        this.ageRating = ageRating;
+        this.durationMinutes = Objects.requireNonNull(durationMinutes, "Duration is required");
+        this.ageRating = Objects.requireNonNull(ageRating, "Age rating is required");
     }
 
 }
