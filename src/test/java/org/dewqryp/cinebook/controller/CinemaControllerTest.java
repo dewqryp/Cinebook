@@ -7,6 +7,8 @@ import org.dewqryp.cinebook.exception.CinemaHasHallsException;
 import org.dewqryp.cinebook.exception.CinemaNotFoundException;
 import org.dewqryp.cinebook.service.CinemaService;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -22,8 +24,7 @@ import java.util.List;
 
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(CinemaController.class)
 public class CinemaControllerTest {
@@ -94,7 +95,7 @@ public class CinemaControllerTest {
 
     @Test
     void shouldUpdateCinemaSuccessfully() throws Exception {
-        CinemaUpdateRequest updateRequest = new CinemaUpdateRequest("Updated Cinema",  "Updated Address");
+        CinemaUpdateRequest updateRequest = new CinemaUpdateRequest("Updated Cinema", "Updated Address");
         CinemaResponse response = new CinemaResponse(1L, "Updated Cinema", "Updated Address", LocalDateTime.now());
         when(cinemaService.updateCinema(updateRequest, 1L)).thenReturn(response);
         mockMvc.perform(put("/api/v1/cinemas/{id}", 1L).contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(updateRequest)))
@@ -115,14 +116,29 @@ public class CinemaControllerTest {
 
     @Test
     void shouldDeleteCinemaSuccessfully() throws Exception {
-        mockMvc.perform(delete("/api/v1/cinemas/{id}", 1L)).andExpect(status().isNoContent());
+        mockMvc.perform(delete("/api/v1/cinemas/{id}", 1L)).andExpect(status().isNoContent()).andExpect(content().string(""));
         verify(cinemaService).deleteCinema(1L);
     }
 
     @Test
-    void shouldNotDeleteCinemaWhenCinemaHasHalls() throws Exception{
+    void shouldNotDeleteCinemaWhenCinemaHasHalls() throws Exception {
         doThrow(new CinemaHasHallsException("Cinema has halls")).when(cinemaService).deleteCinema(1L);
         mockMvc.perform(delete("/api/v1/cinemas/{id}", 1L)).andExpect(status().isConflict());
         verify(cinemaService).deleteCinema(1L);
+    }
+
+    @ParameterizedTest
+    @ValueSource(longs = {-1L, 0L})
+    void shouldReturnBadRequestWhenCinemaIdIsNotPositive(Long id) throws Exception {
+        mockMvc.perform(get("/api/v1/cinemas/{id}", id)).andExpect(status().isBadRequest());
+        verify(cinemaService, never()).findCinemaById(id);
+    }
+
+    @Test
+    void shouldNotUpdateCinemaWithInvalidRequest() throws Exception {
+        CinemaUpdateRequest updateRequest = new CinemaUpdateRequest("", "Updated Address");
+        mockMvc.perform(put("/api/v1/cinemas/{id}", 1L).contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(updateRequest)))
+                .andExpect(status().isBadRequest());
+        verify(cinemaService, never()).updateCinema(updateRequest, 1L);
     }
 }
