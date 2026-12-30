@@ -7,4 +7,6 @@ import java.time.LocalDateTime;
 
 public interface ScreeningRepository extends JpaRepository<Screening,Long> {
     boolean existsByHallIdAndStartTimeLessThanAndEndTimeGreaterThan(Long hallId, LocalDateTime endTime, LocalDateTime startTime);
+
+    boolean existsByHallId(Long hallId);
 }

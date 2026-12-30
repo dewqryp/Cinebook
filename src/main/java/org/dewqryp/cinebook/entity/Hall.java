@@ -34,6 +34,7 @@ public class Hall {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "cinema_id", nullable = false)
+    @Setter
     private Cinema cinema;
 
     @Column(nullable = false)

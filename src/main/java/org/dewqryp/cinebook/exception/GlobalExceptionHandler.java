@@ -19,15 +19,35 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(new ErrorResponse("Cinema name already in use", e.getMessage(), HttpStatus.CONFLICT.value(), request.getRequestURI()), HttpStatus.CONFLICT);
     }
 
+    @ExceptionHandler(HallWithThisNameAlreadyExists.class)
+    public ResponseEntity<ErrorResponse> handleHallWithThisNameAlreadyExistsException(HallWithThisNameAlreadyExists e, HttpServletRequest request) {
+        return new ResponseEntity<>(new ErrorResponse("Hall name already in use", e.getMessage(), HttpStatus.CONFLICT.value(), request.getRequestURI()), HttpStatus.CONFLICT);
+    }
+
 
     @ExceptionHandler(CinemaHasHallsException.class)
     public ResponseEntity<ErrorResponse> handleCinemaHasHallsException(CinemaHasHallsException e, HttpServletRequest request) {
         return new ResponseEntity<>(new ErrorResponse("Cinema has halls", e.getMessage(), HttpStatus.CONFLICT.value(), request.getRequestURI()), HttpStatus.CONFLICT);
     }
 
+    @ExceptionHandler(HallHasDependenciesException.class)
+    public ResponseEntity<ErrorResponse> handleHallHasDependenciesException(HallHasDependenciesException e, HttpServletRequest request) {
+        return new ResponseEntity<>(new ErrorResponse("Hall has dependencies", e.getMessage(), HttpStatus.CONFLICT.value(), request.getRequestURI()), HttpStatus.CONFLICT);
+    }
+
+    @ExceptionHandler(HallCapacityTooSmallException.class)
+    public ResponseEntity<ErrorResponse> handleHallCapacityTooSmallException(HallCapacityTooSmallException e, HttpServletRequest request) {
+        return new ResponseEntity<>(new ErrorResponse("Hall capacity too small", e.getMessage(), HttpStatus.CONFLICT.value(), request.getRequestURI()), HttpStatus.CONFLICT);
+    }
+
     @ExceptionHandler(UserNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleUserNotFoundException(UserNotFoundException e, HttpServletRequest request) {
         return new ResponseEntity<>(new ErrorResponse("User not found", e.getMessage(), HttpStatus.NOT_FOUND.value(), request.getRequestURI()), HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(HallNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleHallNotFoundException(HallNotFoundException e, HttpServletRequest request) {
+        return new ResponseEntity<>(new ErrorResponse("Hall not found", e.getMessage(), HttpStatus.NOT_FOUND.value(), request.getRequestURI()), HttpStatus.NOT_FOUND);
     }
 
     @ExceptionHandler(MovieNotFoundException.class)
