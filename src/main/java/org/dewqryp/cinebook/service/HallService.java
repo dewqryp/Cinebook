@@ -37,11 +37,8 @@ public class HallService {
 
         String normalizedName = request.name().trim();
 
-        if (hallRepository.existsByCinemaIdAndNameIgnoreCase(
-                cinema.getId(), normalizedName)) {
-            throw new HallWithThisNameAlreadyExists(
-                    "Hall with this name already exists"
-            );
+        if (hallRepository.existsByCinemaIdAndNameIgnoreCase(cinema.getId(), normalizedName)) {
+            throw new HallWithThisNameAlreadyExists("Hall with this name already exists");
         }
 
         Hall hall = HallMapper.toHall(request, cinema);
@@ -54,19 +51,13 @@ public class HallService {
     }
 
     public List<HallResponse> findAllHalls() {
-        return hallRepository.findAll()
-                .stream()
-                .map(HallMapper::toHallResponse)
-                .toList();
+        return hallRepository.findAll().stream().map(HallMapper::toHallResponse).toList();
     }
 
     public List<HallResponse> findAllHallsByCinemaId(Long cinemaId) {
         findCinemaOrThrow(cinemaId);
 
-        return hallRepository.findAllByCinemaId(cinemaId)
-                .stream()
-                .map(HallMapper::toHallResponse)
-                .toList();
+        return hallRepository.findAllByCinemaId(cinemaId).stream().map(HallMapper::toHallResponse).toList();
     }
 
     @Transactional
@@ -76,30 +67,20 @@ public class HallService {
 
         String normalizedName = request.name().trim();
 
-        if (hallRepository.existsByCinemaIdAndNameIgnoreCaseAndIdNot(
-                newCinema.getId(), normalizedName, hallId)) {
-            throw new HallWithThisNameAlreadyExists(
-                    "Hall with this name already exists"
-            );
+        if (hallRepository.existsByCinemaIdAndNameIgnoreCaseAndIdNot(newCinema.getId(), normalizedName, hallId)) {
+            throw new HallWithThisNameAlreadyExists("Hall with this name already exists");
         }
 
-        boolean cinemaChanged =
-                !hall.getCinema().getId().equals(newCinema.getId());
+        boolean cinemaChanged = !hall.getCinema().getId().equals(newCinema.getId());
 
-        if (cinemaChanged &&
-                (seatRepository.existsByHallId(hallId)
-                        || screeningRepository.existsByHallId(hallId))) {
-            throw new HallHasDependenciesException(
-                    "Cannot move hall with existing seats or screenings"
-            );
+        if (cinemaChanged && (seatRepository.existsByHallId(hallId) || screeningRepository.existsByHallId(hallId))) {
+            throw new HallHasDependenciesException("Cannot move hall with existing seats or screenings");
         }
 
         long existingSeats = seatRepository.countByHallId(hallId);
 
         if (request.capacity() < existingSeats) {
-            throw new HallCapacityTooSmallException(
-                    "Hall capacity cannot be less than the existing number of seats"
-            );
+            throw new HallCapacityTooSmallException("Hall capacity cannot be less than the existing number of seats");
         }
 
         HallMapper.updateHall(hall, request, newCinema);
@@ -111,23 +92,18 @@ public class HallService {
     public void deleteHall(Long hallId) {
         Hall hall = findHallOrThrow(hallId);
 
-        if (seatRepository.existsByHallId(hallId)
-                || screeningRepository.existsByHallId(hallId)) {
-            throw new HallHasDependenciesException(
-                    "Cannot delete hall with existing seats or screenings"
-            );
+        if (seatRepository.existsByHallId(hallId) || screeningRepository.existsByHallId(hallId)) {
+            throw new HallHasDependenciesException("Cannot delete hall with existing seats or screenings");
         }
 
         hallRepository.delete(hall);
     }
 
     private Hall findHallOrThrow(Long hallId) {
-        return hallRepository.findById(hallId)
-                .orElseThrow(() -> new HallNotFoundException("Hall not found"));
+        return hallRepository.findById(hallId).orElseThrow(() -> new HallNotFoundException("Hall not found"));
     }
 
     private Cinema findCinemaOrThrow(Long cinemaId) {
-        return cinemaRepository.findById(cinemaId)
-                .orElseThrow(() -> new CinemaNotFoundException("Cinema not found"));
+        return cinemaRepository.findById(cinemaId).orElseThrow(() -> new CinemaNotFoundException("Cinema not found"));
     }
 }
