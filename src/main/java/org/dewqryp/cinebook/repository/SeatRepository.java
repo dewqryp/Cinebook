@@ -11,4 +11,10 @@ public interface SeatRepository extends JpaRepository<Seat,Long> {
     Long countByHallId(Long hallId);
 
     boolean existsByHallId(Long hallId);
+
+    boolean existsByHallIdAndRowNumberAndSeatNumber(Long hallId, Integer rowNumber, Integer seatNumber);
+
+    boolean existsByHallIdAndRowNumberAndSeatNumberAndIdNot(Long hallId, Integer rowNumber, Integer seatNumber, Long id);
+
+    boolean existsByHallIdAndId(Long hallId, Long id);
 }

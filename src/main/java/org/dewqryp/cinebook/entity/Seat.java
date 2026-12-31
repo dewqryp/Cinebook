@@ -7,6 +7,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.time.LocalDateTime;
 import java.util.Objects;
@@ -29,16 +30,20 @@ public class Seat {
     @Min(1)
     @Max(50)
     @NotNull
+    @Setter
     private Integer rowNumber;
 
     @Column(name = "seat_number", nullable = false)
     @Min(1)
     @Max(100)
     @NotNull
+    @Setter
     private Integer seatNumber;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "hall_id", nullable = false)
+    @NotNull
+    @Setter
     private Hall hall;
 
     @Column(nullable = false)
@@ -52,9 +57,30 @@ public class Seat {
     }
 
     public Seat(Integer rowNumber, Integer seatNumber, Hall hall) {
+        if (rowNumber == null || rowNumber < 1 || rowNumber > 50) {
+            throw new IllegalArgumentException("Row number must be between 1 and 50");
+        }
+
+        if (seatNumber == null || seatNumber < 1 || seatNumber > 100) {
+            throw new IllegalArgumentException("Seat number must be between 1 and 100");
+        }
+
         this.rowNumber = rowNumber;
         this.seatNumber = seatNumber;
-        this.hall = Objects.requireNonNull(hall);
+        this.hall = Objects.requireNonNull(hall, "Hall must not be null");
+    }
+
+    public void updateCoordinates(Integer rowNumber, Integer seatNumber) {
+        if (rowNumber == null || rowNumber < 1 || rowNumber > 50) {
+            throw new IllegalArgumentException("Invalid row number");
+        }
+
+        if (seatNumber == null || seatNumber < 1 || seatNumber > 100) {
+            throw new IllegalArgumentException("Invalid seat number");
+        }
+
+        this.rowNumber = rowNumber;
+        this.seatNumber = seatNumber;
     }
 
 }

@@ -24,6 +24,11 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(new ErrorResponse("Hall name already in use", e.getMessage(), HttpStatus.CONFLICT.value(), request.getRequestURI()), HttpStatus.CONFLICT);
     }
 
+    @ExceptionHandler(SeatWithThisPositionAlreadyExistsException.class)
+    public ResponseEntity<ErrorResponse> handleSeatWithThisPositionAlreadyExistsException(SeatWithThisPositionAlreadyExistsException e, HttpServletRequest request) {
+        return new ResponseEntity<>(new ErrorResponse("Seat with this position already exists", e.getMessage(), HttpStatus.CONFLICT.value(), request.getRequestURI()), HttpStatus.CONFLICT);
+    }
+
 
     @ExceptionHandler(CinemaHasHallsException.class)
     public ResponseEntity<ErrorResponse> handleCinemaHasHallsException(CinemaHasHallsException e, HttpServletRequest request) {
@@ -33,6 +38,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HallHasDependenciesException.class)
     public ResponseEntity<ErrorResponse> handleHallHasDependenciesException(HallHasDependenciesException e, HttpServletRequest request) {
         return new ResponseEntity<>(new ErrorResponse("Hall has dependencies", e.getMessage(), HttpStatus.CONFLICT.value(), request.getRequestURI()), HttpStatus.CONFLICT);
+    }
+
+    @ExceptionHandler(SeatHasDependenciesException.class)
+    public ResponseEntity<ErrorResponse> handleSeatHasDependenciesException(SeatHasDependenciesException e, HttpServletRequest request) {
+        return new ResponseEntity<>(new ErrorResponse("Seat has dependencies", e.getMessage(), HttpStatus.CONFLICT.value(), request.getRequestURI()), HttpStatus.CONFLICT);
     }
 
     @ExceptionHandler(HallCapacityTooSmallException.class)
@@ -58,6 +68,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(CinemaNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleCinemaNotFoundException(CinemaNotFoundException e, HttpServletRequest request) {
         return new ResponseEntity<>(new ErrorResponse("Cinema not found", e.getMessage(), HttpStatus.NOT_FOUND.value(), request.getRequestURI()), HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(SeatNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleSeatNotFoundException(SeatNotFoundException e, HttpServletRequest request) {
+        return new ResponseEntity<>(new ErrorResponse("Seat not found", e.getMessage(), HttpStatus.NOT_FOUND.value(), request.getRequestURI()), HttpStatus.NOT_FOUND);
     }
 
     @ExceptionHandler(IncorrectPasswordException.class)
