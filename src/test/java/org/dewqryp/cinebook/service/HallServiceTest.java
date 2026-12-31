@@ -155,7 +155,7 @@ class HallServiceTest {
         List<HallResponse> response = hallService.findAllHallsByCinemaId(1L);
 
         assertEquals(1, response.size());
-        assertEquals("Hall 1", response.get(0).name());
+        assertEquals("Hall 1", response.getFirst().name());
     }
 
     @Test
