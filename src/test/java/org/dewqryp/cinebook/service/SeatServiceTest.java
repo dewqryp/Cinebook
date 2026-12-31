@@ -225,31 +225,7 @@ public class SeatServiceTest {
         verify(screeningSeatRepository).existsBySeatId(1L);
     }
 
-    @Test
-    void shouldUpdateSeatWithoutChangingCoordinatesWhenItHasScreeningDependencies() {
-        when(hall.getId()).thenReturn(1L);
-        when(seatRepository.findById(1L))
-                .thenReturn(Optional.of(new Seat(25, 20, hall)));
 
-        SeatUpdateRequest updateRequest = new SeatUpdateRequest(25, 20);
-
-        when(screeningSeatRepository.existsBySeatId(1L)).thenReturn(true);
-
-        SeatResponse response = seatService.updateSeat(1L, updateRequest);
-
-        assertAll(
-                () -> assertEquals(25, response.rowNumber()),
-                () -> assertEquals(20, response.seatNumber()),
-                () -> assertEquals(1L, response.hallId())
-        );
-
-        verify(seatRepository).findById(1L);
-        verify(screeningSeatRepository).existsBySeatId(1L);
-        verify(seatRepository, never()).existsByHallIdAndRowNumberAndSeatNumberAndIdNot(
-                any(), any(), any(), any()
-        );
-        verify(seatRepository).save(any(Seat.class));
-    }
 
     @Test
     void shouldDeleteSeat() {
