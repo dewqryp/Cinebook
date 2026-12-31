@@ -1,6 +1,5 @@
 package org.dewqryp.cinebook.service;
 
-import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import org.dewqryp.cinebook.dto.request.seat.SeatCreateRequest;
 import org.dewqryp.cinebook.dto.request.seat.SeatUpdateRequest;
@@ -58,13 +57,20 @@ public class SeatService {
 
     @Transactional
     public SeatResponse updateSeat(Long id, SeatUpdateRequest seatUpdateRequest) {
-        Seat seat =  seatRepository.findById(id).orElseThrow(() -> new SeatNotFoundException("Seat not found"));
+        Seat seat = seatRepository.findById(id).orElseThrow(() -> new SeatNotFoundException("Seat not found"));
+
         boolean coordinatesChanged = !seat.getRowNumber().equals(seatUpdateRequest.rowNumber()) || !seat.getSeatNumber().equals(seatUpdateRequest.seatNumber());
+
+        if (coordinatesChanged && seatRepository.existsByHallIdAndRowNumberAndSeatNumberAndIdNot(seat.getHall().getId(), seatUpdateRequest.rowNumber(), seatUpdateRequest.seatNumber(), id)) {
+            throw new SeatWithThisPositionAlreadyExistsException("Seat with this position already exists");
+        }
 
         if (coordinatesChanged && screeningSeatRepository.existsBySeatId(id)) {
             throw new SeatHasDependenciesException("Cannot change coordinates of a seat used in screenings");
         }
+
         SeatMapper.updateSeat(seat, seatUpdateRequest);
+
         return SeatMapper.toSeatResponse(seatRepository.save(seat));
     }
 
