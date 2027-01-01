@@ -68,4 +68,21 @@ public class Screening {
         this.hall = Objects.requireNonNull(hall);
         this.price = Objects.requireNonNull(price);
     }
+
+    public void updateDetails(Movie movie, Hall hall, LocalDateTime startTime, LocalDateTime endTime, BigDecimal price) {
+        Objects.requireNonNull(movie);
+        Objects.requireNonNull(hall);
+        Objects.requireNonNull(startTime);
+        Objects.requireNonNull(endTime);
+        Objects.requireNonNull(price);
+        if (!endTime.isAfter(startTime)) {
+            throw new IllegalArgumentException("endTime must be after startTime");
+        }
+
+        this.movie = movie;
+        this.hall = hall;
+        this.startTime = startTime;
+        this.endTime = endTime;
+        this.price = price;
+    }
 }
