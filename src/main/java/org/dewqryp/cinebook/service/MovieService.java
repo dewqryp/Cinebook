@@ -5,9 +5,11 @@ import org.dewqryp.cinebook.dto.request.movie.MovieCreateRequest;
 import org.dewqryp.cinebook.dto.request.movie.MovieUpdateRequest;
 import org.dewqryp.cinebook.dto.response.movie.MovieResponse;
 import org.dewqryp.cinebook.entity.Movie;
+import org.dewqryp.cinebook.exception.MovieHasScreeningsException;
 import org.dewqryp.cinebook.exception.MovieNotFoundException;
 import org.dewqryp.cinebook.mapper.MovieMapper;
 import org.dewqryp.cinebook.repository.MovieRepository;
+import org.dewqryp.cinebook.repository.ScreeningRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,6 +21,7 @@ import java.util.List;
 public class MovieService {
 
     private final MovieRepository movieRepository;
+    private final ScreeningRepository screeningRepository;
 
     @Transactional
     public MovieResponse createMovie(MovieCreateRequest movie) {
@@ -47,11 +50,11 @@ public class MovieService {
 
     @Transactional
     public void deleteById(Long id) {
-        if (movieRepository.existsById(id)) {
-            movieRepository.deleteById(id);
+        Movie movie = movieRepository.findById(id)
+                .orElseThrow(() -> new MovieNotFoundException("Movie not found with id: " + id));
+        if (screeningRepository.existsByMovieId(id)) {
+            throw new MovieHasScreeningsException("Cannot delete a movie with existing screenings");
         }
-        else  {
-            throw new MovieNotFoundException("Movie not found with id: " + id);
-        }
+        movieRepository.delete(movie);
     }
 }
