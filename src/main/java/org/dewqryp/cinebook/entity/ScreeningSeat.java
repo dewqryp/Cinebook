@@ -58,4 +58,26 @@ public class ScreeningSeat {
         this.status = Objects.requireNonNull(status);
     }
 
+    public void hold() {
+        transition(ScreeningSeatStatus.AVAILABLE, ScreeningSeatStatus.HELD);
+    }
+
+    public void markBooked() {
+        transition(ScreeningSeatStatus.HELD, ScreeningSeatStatus.BOOKED);
+    }
+
+    public void releaseHold() {
+        transition(ScreeningSeatStatus.HELD, ScreeningSeatStatus.AVAILABLE);
+    }
+
+    public void releaseBookedSeat() {
+        transition(ScreeningSeatStatus.BOOKED, ScreeningSeatStatus.AVAILABLE);
+    }
+
+    private void transition(ScreeningSeatStatus expected, ScreeningSeatStatus next) {
+        if (status != expected) {
+            throw new IllegalStateException("Cannot transition screening seat from " + status + " to " + next);
+        }
+        status = next;
+    }
 }
