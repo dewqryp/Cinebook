@@ -8,8 +8,10 @@ import org.dewqryp.cinebook.dto.response.user.UserResponse;
 import org.dewqryp.cinebook.entity.User;
 import org.dewqryp.cinebook.exception.EmailInUseException;
 import org.dewqryp.cinebook.exception.IncorrectPasswordException;
+import org.dewqryp.cinebook.exception.UserHasBookingsException;
 import org.dewqryp.cinebook.exception.UserNotFoundException;
 import org.dewqryp.cinebook.mapper.UserMapper;
+import org.dewqryp.cinebook.repository.BookingRepository;
 import org.dewqryp.cinebook.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -24,6 +26,7 @@ import java.util.Locale;
 public class UserService {
 
     private final UserRepository userRepository;
+    private final BookingRepository bookingRepository;
     private final PasswordEncoder passwordEncoder;
 
     @Transactional
@@ -36,7 +39,9 @@ public class UserService {
 
         String encodedPassword = passwordEncoder.encode(request.password());
 
-        User user = UserMapper.toUser(request, encodedPassword);
+        UserRegisterRequest normalizedRequest = new UserRegisterRequest(
+                normalizedEmail, request.password(), request.firstName(), request.secondName());
+        User user = UserMapper.toUser(normalizedRequest, encodedPassword);
         User savedUser = userRepository.save(user);
 
         return UserMapper.toUserResponse(savedUser);
@@ -65,16 +70,18 @@ public class UserService {
 
     @Transactional
     public void deleteById(Long id) {
-        if (!userRepository.existsById(id)) {
-            throw new UserNotFoundException("User not found");
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
+        if (bookingRepository.existsByUserId(id)) {
+            throw new UserHasBookingsException("Cannot delete a user with booking history");
         }
-
-        userRepository.deleteById(id);
+        userRepository.delete(user);
     }
 
     @Transactional
-    public UserResponse updateProfile(String email, UserUpdateRequest request) {
-        User user = userRepository.findByEmail(normalizeEmail(email))
+    public UserResponse updateProfile(String principalEmail, String requestedEmail, UserUpdateRequest request) {
+        String normalizedEmail = requireOwnEmail(principalEmail, requestedEmail);
+        User user = userRepository.findByEmail(normalizedEmail)
                 .orElseThrow(() -> new UserNotFoundException("User not found"));
 
         UserMapper.updateUser(user, request);
@@ -83,8 +90,9 @@ public class UserService {
     }
 
     @Transactional
-    public UserResponse changePassword(String email, UserChangePasswordRequest request) {
-        User user = userRepository.findByEmail(normalizeEmail(email))
+    public UserResponse changePassword(String principalEmail, String requestedEmail, UserChangePasswordRequest request) {
+        String normalizedEmail = requireOwnEmail(principalEmail, requestedEmail);
+        User user = userRepository.findByEmail(normalizedEmail)
                 .orElseThrow(() -> new UserNotFoundException("User not found"));
 
         if (!passwordEncoder.matches(request.oldPassword(), user.getPassword())) {
@@ -108,5 +116,13 @@ public class UserService {
 
     private String normalizeEmail(String email) {
         return email.trim().toLowerCase(Locale.ROOT);
+    }
+
+    private String requireOwnEmail(String principalEmail, String requestedEmail) {
+        String normalizedPrincipal = normalizeEmail(principalEmail);
+        if (!normalizedPrincipal.equals(normalizeEmail(requestedEmail))) {
+            throw new UserNotFoundException("User not found");
+        }
+        return normalizedPrincipal;
     }
 }
