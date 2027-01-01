@@ -71,6 +71,10 @@ public class Booking {
     }
 
     public Booking(User user, Screening screening, LocalDateTime expiresAt, BigDecimal totalPrice) {
+        this(user, screening, expiresAt, totalPrice, LocalDateTime.now());
+    }
+
+    public Booking(User user, Screening screening, LocalDateTime expiresAt, BigDecimal totalPrice, LocalDateTime now) {
         this.user = Objects.requireNonNull(user);
         this.screening = Objects.requireNonNull(screening);
         this.expiresAt = Objects.requireNonNull(expiresAt);
@@ -80,13 +84,17 @@ public class Booking {
             throw new IllegalArgumentException("Price must be greater than zero");
         }
 
-        if(!expiresAt.isAfter(LocalDateTime.now())) {
+        if (!expiresAt.isAfter(Objects.requireNonNull(now))) {
             throw new IllegalArgumentException("Booking is expired");
         }
     }
 
     public void confirm(){
-        if(status == BookingStatus.PENDING && expiresAt.isAfter(LocalDateTime.now())) {
+        confirm(LocalDateTime.now());
+    }
+
+    public void confirm(LocalDateTime now) {
+        if (status == BookingStatus.PENDING && expiresAt.isAfter(Objects.requireNonNull(now))) {
             status = BookingStatus.CONFIRMED;
         }
         else {
@@ -95,7 +103,11 @@ public class Booking {
     }
 
     public void expire(){
-        if(status == BookingStatus.PENDING && !expiresAt.isAfter(LocalDateTime.now())) {
+        expire(LocalDateTime.now());
+    }
+
+    public void expire(LocalDateTime now) {
+        if (status == BookingStatus.PENDING && !expiresAt.isAfter(Objects.requireNonNull(now))) {
             status = BookingStatus.EXPIRED;
         }
         else {
@@ -104,13 +116,17 @@ public class Booking {
     }
 
     public void cancel() {
+        cancel(LocalDateTime.now());
+    }
+
+    public void cancel(LocalDateTime now) {
         if (status != BookingStatus.PENDING && status != BookingStatus.CONFIRMED) {
             throw new IllegalStateException("Booking cannot be cancelled");
         }
 
         LocalDateTime cancellationDeadline = screening.getStartTime().minusHours(2);
 
-        if (LocalDateTime.now().isAfter(cancellationDeadline)) {
+        if (Objects.requireNonNull(now).isAfter(cancellationDeadline)) {
             throw new IllegalStateException("Cancellation deadline has passed");
         }
 

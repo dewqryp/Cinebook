@@ -14,6 +14,11 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(new ErrorResponse("Email in use", e.getMessage(), HttpStatus.CONFLICT.value(), request.getRequestURI()), HttpStatus.CONFLICT);
     }
 
+    @ExceptionHandler({UserHasBookingsException.class, MovieHasScreeningsException.class})
+    public ResponseEntity<ErrorResponse> handleProtectedEntityDeletion(RuntimeException e, HttpServletRequest request) {
+        return new ResponseEntity<>(new ErrorResponse("Entity has dependencies", e.getMessage(), HttpStatus.CONFLICT.value(), request.getRequestURI()), HttpStatus.CONFLICT);
+    }
+
     @ExceptionHandler(CinemaWithThisNameAlreadyExistsException.class)
     public ResponseEntity<ErrorResponse> handleCinemaWithThisNameAlreadyExistsException(CinemaWithThisNameAlreadyExistsException e, HttpServletRequest request) {
         return new ResponseEntity<>(new ErrorResponse("Cinema name already in use", e.getMessage(), HttpStatus.CONFLICT.value(), request.getRequestURI()), HttpStatus.CONFLICT);
@@ -73,6 +78,67 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(SeatNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleSeatNotFoundException(SeatNotFoundException e, HttpServletRequest request) {
         return new ResponseEntity<>(new ErrorResponse("Seat not found", e.getMessage(), HttpStatus.NOT_FOUND.value(), request.getRequestURI()), HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(ScreeningNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleScreeningNotFoundException(ScreeningNotFoundException e, HttpServletRequest request) {
+        return new ResponseEntity<>(new ErrorResponse("Screening not found", e.getMessage(), HttpStatus.NOT_FOUND.value(), request.getRequestURI()), HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(ScreeningSeatNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleScreeningSeatNotFoundException(ScreeningSeatNotFoundException e, HttpServletRequest request) {
+        return new ResponseEntity<>(new ErrorResponse("Screening seat not found", e.getMessage(), HttpStatus.NOT_FOUND.value(), request.getRequestURI()), HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler({BookingNotFoundException.class})
+    public ResponseEntity<ErrorResponse> handleBookingNotFound(BookingNotFoundException e, HttpServletRequest request) {
+        return new ResponseEntity<>(new ErrorResponse("Booking not found", e.getMessage(), HttpStatus.NOT_FOUND.value(), request.getRequestURI()), HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(BookingSeatNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleBookingSeatNotFound(BookingSeatNotFoundException e, HttpServletRequest request) {
+        return new ResponseEntity<>(new ErrorResponse("Booking seat not found", e.getMessage(), HttpStatus.NOT_FOUND.value(), request.getRequestURI()), HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(PaymentNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handlePaymentNotFound(PaymentNotFoundException e, HttpServletRequest request) {
+        return new ResponseEntity<>(new ErrorResponse("Payment not found", e.getMessage(), HttpStatus.NOT_FOUND.value(), request.getRequestURI()), HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(PaymentAmountMismatchException.class)
+    public ResponseEntity<ErrorResponse> handlePaymentAmountMismatch(PaymentAmountMismatchException e, HttpServletRequest request) {
+        return new ResponseEntity<>(new ErrorResponse("Payment amount mismatch", e.getMessage(), HttpStatus.BAD_REQUEST.value(), request.getRequestURI()), HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler({PaymentNotAllowedException.class, PaymentAlreadyCompletedException.class})
+    public ResponseEntity<ErrorResponse> handlePaymentConflict(RuntimeException e, HttpServletRequest request) {
+        return new ResponseEntity<>(new ErrorResponse("Payment conflict", e.getMessage(), HttpStatus.CONFLICT.value(), request.getRequestURI()), HttpStatus.CONFLICT);
+    }
+
+    @ExceptionHandler({InvalidBookingRequestException.class})
+    public ResponseEntity<ErrorResponse> handleInvalidBookingRequest(InvalidBookingRequestException e, HttpServletRequest request) {
+        return new ResponseEntity<>(new ErrorResponse("Invalid booking request", e.getMessage(), HttpStatus.BAD_REQUEST.value(), request.getRequestURI()), HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler({BookingCancellationException.class, BookingSeatScreeningMismatchException.class})
+    public ResponseEntity<ErrorResponse> handleBookingConflict(RuntimeException e, HttpServletRequest request) {
+        return new ResponseEntity<>(new ErrorResponse("Booking conflict", e.getMessage(), HttpStatus.CONFLICT.value(), request.getRequestURI()), HttpStatus.CONFLICT);
+    }
+
+    @ExceptionHandler({ScreeningSeatAlreadyExistsException.class, ScreeningSeatHallMismatchException.class,
+            ScreeningSeatUnavailableException.class, ScreeningSeatHasBookingsException.class})
+    public ResponseEntity<ErrorResponse> handleScreeningSeatConflict(RuntimeException e, HttpServletRequest request) {
+        return new ResponseEntity<>(new ErrorResponse("Screening seat conflict", e.getMessage(), HttpStatus.CONFLICT.value(), request.getRequestURI()), HttpStatus.CONFLICT);
+    }
+
+    @ExceptionHandler({ScreeningTimeConflictException.class, ScreeningHasDependenciesException.class})
+    public ResponseEntity<ErrorResponse> handleScreeningConflict(RuntimeException e, HttpServletRequest request) {
+        return new ResponseEntity<>(new ErrorResponse("Screening conflict", e.getMessage(), HttpStatus.CONFLICT.value(), request.getRequestURI()), HttpStatus.CONFLICT);
+    }
+
+    @ExceptionHandler(InvalidScreeningTimeException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidScreeningTime(InvalidScreeningTimeException e, HttpServletRequest request) {
+        return new ResponseEntity<>(new ErrorResponse("Invalid screening time", e.getMessage(), HttpStatus.BAD_REQUEST.value(), request.getRequestURI()), HttpStatus.BAD_REQUEST);
     }
 
     @ExceptionHandler(IncorrectPasswordException.class)
