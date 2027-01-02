@@ -1,0 +1,11 @@
+.git
+.idea
+.impeccable
+target
+**/target
+**/node_modules
+**/dist
+**/.vite
+**/.cache
+**/coverage
+*.log
